@@ -86,7 +86,7 @@ export const loDemo = {
     {
       id: "golden_poring", sprite: "poring", name: "Golden Poring",
       level: 5, hp: 180, speed: 78, damage: 6, exp: 8, radius: 16,
-      tint: 0xffd24a, scale: 1.4,
+      tint: 0xffe680, scale: 1.3,
     },
     {
       id: "tangyuan_elite", sprite: "poring", name: "Tangyuan Elite",
@@ -96,7 +96,7 @@ export const loDemo = {
     {
       id: "golden_poring_king", sprite: "poring", name: "Golden Poring King",
       level: 50, hp: 30000, speed: 58, damage: 28, exp: 0, radius: 34,
-      boss: "mvp", tint: 0xffd24a, scale: 2.2, aura: 0xffb300,
+      boss: "mvp", tint: 0xfff2b0, scale: 1.8,
     },
   ],
   translations: {
