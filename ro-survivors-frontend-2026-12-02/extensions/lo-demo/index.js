@@ -42,12 +42,13 @@ function mountBoss(game, native, gearScore = 0) {
       }
       game.updateCamera?.();
 
-      boss = game.spawnEnemy?.("golden_poring_king", 1, false, { x: 70.5 * 32, y: 48.5 * 32 });
+      game.nextHordeAt = 1e9;
+      game.mvpUntil = -1;
+      boss = game.spawnBoss?.("golden_poring_king", 70.5 * 32, 62.5 * 32);
       if (boss) {
         boss.def = { ...boss.def, hp: bossHp };
         boss.maxHp = bossHp;
         boss.hp = bossHp;
-        boss.view?.scale?.set?.(2.4);
       }
       native.announce?.("黃金波利王出現了！3 分鐘內擊倒牠");
     },
@@ -84,15 +85,18 @@ export const loDemo = {
   monsters: [
     {
       id: "golden_poring", sprite: "poring", name: "Golden Poring",
-      level: 5, hp: 180, speed: 78, damage: 6, exp: 8, radius: 15,
+      level: 5, hp: 180, speed: 78, damage: 6, exp: 8, radius: 16,
+      tint: 0xffd24a, scale: 1.4,
     },
     {
       id: "tangyuan_elite", sprite: "poring", name: "Tangyuan Elite",
-      level: 10, hp: 900, speed: 62, damage: 12, exp: 40, radius: 20,
+      level: 10, hp: 900, speed: 62, damage: 12, exp: 40, radius: 22,
+      tint: 0xfff3d6, scale: 1.9, aura: 0xffd24a,
     },
     {
       id: "golden_poring_king", sprite: "poring", name: "Golden Poring King",
       level: 50, hp: 30000, speed: 58, damage: 28, exp: 0, radius: 34,
+      boss: "mvp", tint: 0xffd24a, scale: 2.2, aura: 0xffb300,
     },
   ],
   translations: {
@@ -106,9 +110,10 @@ export const loDemo = {
     golden_poring: "poring",
     tangyuan_elite: "poring",
   },
+  // 重複加入怪物池，提高出現率，讓玩家一眼就能看到自訂怪。
   soloWaves: [
-    { stage: "prontera", wave: 0, monster: "golden_poring" },
-    { stage: "prontera", wave: 0, monster: "tangyuan_elite" },
+    ...Array.from({ length: 6 }, () => ({ stage: "prontera", wave: 0, monster: "golden_poring" })),
+    ...Array.from({ length: 2 }, () => ({ stage: "prontera", wave: 0, monster: "tangyuan_elite" })),
   ],
 
   // 3) 單人世界王副本：南門新增 NPC，交談後直接進入王座廳打王。
