@@ -96,7 +96,7 @@ export const loDemo = {
     {
       id: "golden_poring_king", sprite: "poring", name: "Golden Poring King",
       level: 50, hp: 30000, speed: 58, damage: 28, exp: 0, radius: 34,
-      boss: "mvp", tint: 0xfff2b0, scale: 1.8,
+      boss: "mvp", scale: 1.6,
     },
   ],
   translations: {
