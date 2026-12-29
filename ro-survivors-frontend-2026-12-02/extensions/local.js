@@ -8,7 +8,10 @@ import { loDemo } from "./lo-demo/index.js";
 // Fullarea v1. Each value is the fraction of the cast radius hit per tick.
 const fullarea = {
   id: "fullarea", apiVersion: 1,
-  groundCoverage: { storm_gust: 1, lord_of_vermilion: 1, meteor_storm: 1 },
+  groundCoverage: {
+    storm_gust: 1, lord_of_vermilion: 1, meteor_storm: 1, heavens_drive: 1,
+    thunderstorm: 1, arrow_rain: 1, flaming_petals: 1, ore_discovery: 1,
+  },
 };
 
 const mods = [p2p, fullarea, costumes, guide, pkArena, loDemo];
