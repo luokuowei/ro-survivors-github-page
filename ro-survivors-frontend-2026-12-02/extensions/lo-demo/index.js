@@ -1,7 +1,27 @@
 // Lo 的 RO 自訂範例 MOD：風格標記、自訂單人遠征、單人世界王副本。
-// 這是示範版：世界王副本不給經驗、掉落，也不改角色存檔。
+// 世界王獎勵使用 MOD 自有貨幣「黃金波利幣」，存於本機，不改角色存檔。
 
-function mountBoss(game, native, gearScore = 0) {
+function rewardState(characterId) {
+  const key = `lo-demo.world-boss-reward.v1.${characterId || "guest"}`;
+  let state = { coins: 0, cards: 0, lastClaimDate: "" };
+  try { state = { ...state, ...JSON.parse(localStorage.getItem(key) || "{}") }; } catch {}
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Taipei" }).format(new Date());
+  return {
+    today,
+    state,
+    claim() {
+      if (state.lastClaimDate === today) return { claimed: false, ...state };
+      state.coins += 100;
+      const gotCard = Math.random() < 0.1;
+      if (gotCard) state.cards += 1;
+      state.lastClaimDate = today;
+      try { localStorage.setItem(key, JSON.stringify(state)); } catch {}
+      return { claimed: true, gotCard, ...state };
+    },
+  };
+}
+
+function mountBoss(game, native, gearScore = 0, characterId = "") {
   const limit = 180; // 3 分鐘
   const bossHp = Math.round(30000 + Math.max(0, gearScore) * 80);
   let boss = null;
@@ -23,7 +43,7 @@ function mountBoss(game, native, gearScore = 0) {
     if (ended) return;
     ended = true;
     hud.remove();
-    void native.exit(`<p><b>${title}</b></p><p>${message}</p><p>示範版不給經驗、掉落，也不改角色存檔。</p>`);
+    void native.exit(`<p><b>${title}</b></p><p>${message}</p>`);
   };
 
   return {
@@ -61,7 +81,10 @@ function mountBoss(game, native, gearScore = 0) {
       hud.textContent = `世界王：黃金波利王　HP ${hp.toLocaleString()}（${pct}%）　剩餘 ${left} 秒`;
 
       if (boss && (boss.dead || boss.hp <= 0)) {
-        finish("討伐成功！", "你擊倒了黃金波利王。");
+        const reward = rewardState(characterId).claim();
+        finish("討伐成功！", reward.claimed
+          ? `你擊倒了黃金波利王，獲得黃金波利幣 100 枚${reward.gotCard ? "，還掉落了黃金波利卡！" : "。"}目前持有 ${reward.coins} 枚、黃金波利卡 ${reward.cards} 張。獎勵每天可領一次。`
+          : `你擊倒了黃金波利王。今天的獎勵已領過，目前持有黃金波利幣 ${reward.coins} 枚、黃金波利卡 ${reward.cards} 張，明天再來。`);
       } else if (game.hp <= 0) {
         finish("討伐失敗", "你倒下了，回到南門再挑戰一次吧。");
       } else if (elapsed >= limit) {
@@ -134,7 +157,7 @@ export const loDemo = {
             target: "golden_poring_king",
             title: "世界王副本：黃金波利王",
             loading: "正在前往普隆德拉王座廳…",
-            mount: (game, native) => mountBoss(game, native, context.character()?.gearScore ?? 0),
+            mount: (game, native) => mountBoss(game, native, context.character()?.gearScore ?? 0, context.character()?.id ?? ""),
           });
           if (ok === false) {
             context.showDialog(
